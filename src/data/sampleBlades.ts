@@ -1,0 +1,398 @@
+import { BladeProfile, ActivityEvent } from '../types/blade';
+
+export interface InspectionMethodInfo {
+  id: string;
+  name: string;
+  shortName: string;
+  statusLabel: string;
+  whatItAssesses: string;
+  typicalOutput: string;
+  prototypeLimitation: string;
+}
+
+export const INSPECTION_METHODS: InspectionMethodInfo[] = [
+  {
+    id: 'visual',
+    name: 'Visual Inspection',
+    shortName: 'Visual',
+    statusLabel: 'Simulated Input Profile',
+    whatItAssesses:
+      'Helps identify leading-edge rain/sand erosion, surface cracks, gelcoat blistering, lightning strike marks, and external contamination prior to sectioning.',
+    typicalOutput: 'Surface condition grading, erosion zone mapping, and photographic wear logs.',
+    prototypeLimitation: 'No camera feed connected; surface scores represent illustrative inspection records.',
+  },
+  {
+    id: '3d-scan',
+    name: '3D Optical / LiDAR Scanning',
+    shortName: '3D Scan',
+    statusLabel: 'Simulated Geometry Profile',
+    whatItAssesses:
+      'Helps capture external blade geometry, chord taper, twist curvature, and dimensional deformation for segment cutting plans and reuse fit checks.',
+    typicalOutput: 'Dimensional envelope, volume estimate by section (root, middle, tip), and curvature tolerances.',
+    prototypeLimitation: '3D blade viewport uses procedural geometry rather than live point-cloud scan imports.',
+  },
+  {
+    id: 'ultrasonic',
+    name: 'Ultrasonic Non-Destructive Testing (NDT)',
+    shortName: 'Ultrasonic NDT',
+    statusLabel: 'Illustrative Sub-Surface Data',
+    whatItAssesses:
+      'Helps detect internal laminate delamination, spar-cap bondline voids, and thickness variations across thick structural glass/carbon laminates.',
+    typicalOutput: 'Internal delamination flags, bondline continuity indicators, and structural soundness estimates.',
+    prototypeLimitation: 'No ultrasonic transducer attached; subsurface findings are illustrative scenario parameters.',
+  },
+  {
+    id: 'thermography',
+    name: 'Infrared Thermography',
+    shortName: 'IR Thermography',
+    statusLabel: 'Illustrative Thermal Map',
+    whatItAssesses:
+      'Helps locate moisture ingress in balsa/foam sandwich cores, sub-surface debonding, and thermal anomalies near adhesive joints.',
+    typicalOutput: 'Moisture intrusion zones, core separation risk, and adhesive-interface uniformity.',
+    prototypeLimitation: 'Thermographic indicators are entered/modeled for demonstration rather than captured live.',
+  },
+];
+
+export const CUTAWAY_LAYERS = [
+  {
+    id: 'gfrp',
+    name: 'Glass-Fibre Reinforced Polymer (GFRP)',
+    color: '#38bdf8',
+    role: 'Primary aerodynamic shell skin & shear-web laminates (illustrative).',
+    recoveryNote: 'Dominant mass fraction; commonly targeted in mechanical size reduction or cement co-processing studies.',
+  },
+  {
+    id: 'carbon',
+    name: 'Carbon-Fibre Reinforcement (CFRP)',
+    color: '#a855f7',
+    role: 'High-stiffness spar caps in longer blades where applicable (illustrative).',
+    recoveryNote: 'Higher potential recovered fibre value if cleanly separated via thermal or chemical pathways.',
+  },
+  {
+    id: 'resin',
+    name: 'Polymer Resin Matrix',
+    color: '#2dd4bf',
+    role: 'Thermoset epoxy, polyester, or cleavable resin binding reinforcement fibres.',
+    recoveryNote: 'Resin chemistry strongly determines whether chemical solvolysis is technically feasible.',
+  },
+  {
+    id: 'core',
+    name: 'Sandwich Core Material',
+    color: '#f59e0b',
+    role: 'Lightweight balsa wood or PET/PVC foam cores stabilizing trailing-edge panels.',
+    recoveryNote: 'Moisture ingress or core crushing reduces structural reuse potential and adds separation complexity.',
+  },
+  {
+    id: 'structural',
+    name: 'Root Steel Inserts & Bondline Adhesives',
+    color: '#94a3b8',
+    role: 'High-strength steel T-bolts/bushings and structural paste adhesives at the hub joint.',
+    recoveryNote: 'Metallic inserts require mechanical extraction prior to shredding or thermal/chemical reactors.',
+  },
+];
+
+export const INITIAL_SAMPLE_BLADES: BladeProfile[] = [
+  {
+    id: 'BLADE-001',
+    name: 'V80-Class Onshore Composite Blade',
+    turbineClass: '2.0 MW Onshore (Illustrative)',
+    manufacturerRef: 'Demo Profile A — Conventional GFRP',
+    bladeLengthM: 42.5,
+    estimatedAgeYears: 19,
+    totalMassKg: 7400,
+    resinType: 'Polyester (Thermoset)',
+    materials: {
+      glassFibrePct: 61,
+      carbonFibrePct: 0,
+      resinMatrixPct: 24,
+      coreMaterialPct: 10,
+      metalsAndCoatingsPct: 5,
+    },
+    inspectionStatus: 'Detailed NDT Complete',
+    conditionClass: 'Fair (Moderate Wear)',
+    estimatedRecoverablePct: 68,
+    surfaceWearLevel: 5,
+    delaminationDetected: false,
+    carbonSparCapPresent: false,
+    lastAnalysedAt: '2026-11-28T10:15:00Z',
+    notes:
+      'Conventional glass-fibre / polyester blade retired after ~19 years of coastal-inland service. Moderate leading-edge wear; no major spar-cap delamination flagged in illustrative NDT.',
+    regions: {
+      root: {
+        title: 'Root Cylinder & Transition Zone',
+        spanRange: '0.0 m – 8.5 m (20% span)',
+        primaryMaterials: 'Thick multi-axial GFRP laminate, steel hub bushings, structural epoxy/polyester paste',
+        structuralRole: 'Transfers aerodynamic bending & torsional loads into the rotor hub via circular flange.',
+        conditionSummary: 'Structurally intact laminate wall (45–75 mm illustrative); minor surface flange corrosion.',
+        inspectionNote: 'Ultrasonic check indicates low void content near T-bolt root ring (illustrative).',
+        recoveryNote: 'Requires steel insert extraction before bulk mechanical processing or ring sectioning.',
+        estimatedMassSharePct: 34,
+        damageRisk: 'Low',
+      },
+      middle: {
+        title: 'Mid-Span Aerodynamic Box & Shear Webs',
+        spanRange: '8.5 m – 30.0 m (50% span)',
+        primaryMaterials: 'UD/biaxial GFRP spar caps, balsa/PET foam sandwich panels, polyester resin matrix',
+        structuralRole: 'Main load-bearing box girder carrying flapwise and edgewise bending moments.',
+        conditionSummary: 'Moderate leading-edge coating wear; internal shear web bondline remains serviceable.',
+        inspectionNote: 'IR thermography shows minor localized moisture trace near trailing edge (illustrative).',
+        recoveryNote: 'High bulk glass-fibre volume suitable for mechanical grinding / composite filler feedstock.',
+        estimatedMassSharePct: 48,
+        damageRisk: 'Moderate',
+      },
+      tip: {
+        title: 'Aerodynamic Tip & Lightning Receptor Zone',
+        spanRange: '30.0 m – 42.5 m (30% span)',
+        primaryMaterials: 'Thin GFRP skin, polyurethane leading-edge tape, copper lightning receptor & cable',
+        structuralRole: 'Generates primary rotational torque at high tip speeds; houses lightning protection.',
+        conditionSummary: 'Visible leading-edge rain erosion and gelcoat pitting; localized tip scuffing.',
+        inspectionNote: 'Visual & 3D scan highlight surface roughness; copper conductor intact (illustrative).',
+        recoveryNote: 'Copper conductor separable; thin GFRP skin suitable for mechanical size reduction.',
+        estimatedMassSharePct: 18,
+        damageRisk: 'Elevated',
+      },
+    },
+    inspection: {
+      surfaceConditionScore: 68,
+      structuralIntegrityScore: 76,
+      materialConfidencePct: 78,
+      inspectionCompletenessPct: 84,
+      damageIndicators: [
+        'Moderate leading-edge gelcoat erosion along outer 10 m span (illustrative)',
+        'Minor trailing-edge adhesive seam micro-crazing (illustrative)',
+        'Light oxidation on root flange fasteners',
+      ],
+      knownInfo: [
+        'Blade length (42.5 m) and total crane-weighed mass (7,400 kg)',
+        'Primary reinforcement confirmed as E-glass fibre (no carbon spar cap)',
+        'Visual erosion mapping and 3D dimensional envelope complete',
+      ],
+      estimatedInfo: [
+        'Glass-to-resin ratio (~61% GFRP / ~24% resin) from class design assumptions',
+        'Recoverable clean composite fraction estimated at 68%',
+        'Balsa vs PET foam core distribution along mid-span panels',
+      ],
+      missingInfo: [
+        'Exact proprietary resin curing formulation & additive datasheet',
+        'Core moisture percentage by gravimetric sampling',
+        'Residual adhesive shear strength in root transition zone',
+      ],
+    },
+    capabilities: {
+      mechanicalShredding: true,
+      thermalPyrolysis: true,
+      chemicalSolvolysis: false,
+      structuralRepurposing: true,
+    },
+  },
+  {
+    id: 'BLADE-002',
+    name: 'SG-Class Hybrid Carbon-Glass Blade',
+    turbineClass: '3.6 MW Offshore-Ready (Illustrative)',
+    manufacturerRef: 'Demo Profile B — Carbon Spar + Cleavable/Epoxy',
+    bladeLengthM: 58.0,
+    estimatedAgeYears: 14,
+    totalMassKg: 12600,
+    resinType: 'Recyclable Epoxy (Cleavable)',
+    materials: {
+      glassFibrePct: 44,
+      carbonFibrePct: 20,
+      resinMatrixPct: 22,
+      coreMaterialPct: 9,
+      metalsAndCoatingsPct: 5,
+    },
+    inspectionStatus: 'Detailed NDT Complete',
+    conditionClass: 'Good (Structurally Sound)',
+    estimatedRecoverablePct: 81,
+    surfaceWearLevel: 3,
+    delaminationDetected: false,
+    carbonSparCapPresent: true,
+    lastAnalysedAt: '2026-11-28T14:40:00Z',
+    notes:
+      'Longer hybrid blade featuring pultruded carbon-fibre spar caps and a cleavable epoxy resin system (illustrative). High structural soundness and high recoverable fibre value.',
+    regions: {
+      root: {
+        title: 'Heavy-Duty Root Ring & Transition',
+        spanRange: '0.0 m – 11.5 m (20% span)',
+        primaryMaterials: 'High-modulus GFRP plies, epoxy matrix, precision steel inserts',
+        structuralRole: 'Anchors 58 m span loads into offshore-grade pitch bearing interface.',
+        conditionSummary: 'Sound structural wall; protective topcoat largely intact.',
+        inspectionNote: 'Ultrasonic NDT shows uniform laminate consolidation (illustrative).',
+        recoveryNote: 'High structural stiffness makes root/mid segments candidates for civil repurposing or selective extraction.',
+        estimatedMassSharePct: 31,
+        damageRisk: 'Low',
+      },
+      middle: {
+        title: 'Carbon-Reinforced Main Box Girder',
+        spanRange: '11.5 m – 42.0 m (53% span)',
+        primaryMaterials: 'Pultruded carbon-fibre spar caps (CFRP), GFRP shells, cleavable epoxy matrix, PET core',
+        structuralRole: 'Controls tip deflection via high-stiffness carbon spar caps.',
+        conditionSummary: 'Minimal fatigue indicators; spar-cap bondlines clean in ultrasonic sweep.',
+        inspectionNote: 'High carbon fibre concentration offers elevated economic recovery potential if separated.',
+        recoveryNote: 'Candidate for chemical solvolysis (resin cleavage) or controlled thermal carbon recovery, or structural beam reuse.',
+        estimatedMassSharePct: 52,
+        damageRisk: 'Low',
+      },
+      tip: {
+        title: 'Swept Low-Noise Aerodynamic Tip',
+        spanRange: '42.0 m – 58.0 m (27% span)',
+        primaryMaterials: 'Thin GFRP shell, carbon tip stiffener, polyurethane shield, lightning diverter',
+        structuralRole: 'Reduces tip vortex noise while preserving aerodynamic lift.',
+        conditionSummary: 'Light surface pitting on leading-edge protective tape; structural skin sound.',
+        inspectionNote: '3D scan confirms negligible trailing-edge distortion (illustrative).',
+        recoveryNote: 'Tip segment can be trimmed for small architectural panels or sorted by fibre stream.',
+        estimatedMassSharePct: 17,
+        damageRisk: 'Moderate',
+      },
+    },
+    inspection: {
+      surfaceConditionScore: 86,
+      structuralIntegrityScore: 89,
+      materialConfidencePct: 85,
+      inspectionCompletenessPct: 90,
+      damageIndicators: [
+        'Light leading-edge protective tape abrasion near outer 8 m (illustrative)',
+        'Minor external salt-crust residue requiring washdown',
+      ],
+      knownInfo: [
+        'Confirmed pultruded carbon spar cap presence from OEM bill-of-materials summary',
+        'Cleavable/recyclable epoxy chemistry flagged in asset registry (illustrative)',
+        'Full ultrasonic bondline scan & 3D geometry scan logged',
+      ],
+      estimatedInfo: [
+        'Carbon-fibre mass share (~20% of blade total) based on spar thickness profile',
+        'Recoverable material fraction estimated at 81% under controlled separation',
+      ],
+      missingInfo: [
+        'Batch-level chemical catalyst ratio for optimal solvolysis reagent dosing',
+        'Long-term UV degradation depth in outer polyurethane coating',
+      ],
+    },
+    capabilities: {
+      mechanicalShredding: true,
+      thermalPyrolysis: true,
+      chemicalSolvolysis: true,
+      structuralRepurposing: true,
+    },
+  },
+  {
+    id: 'BLADE-003',
+    name: 'Legacy High-Wear Coastal Blade',
+    turbineClass: '1.5 MW Legacy Onshore (Illustrative)',
+    manufacturerRef: 'Demo Profile C — Condition Concerns',
+    bladeLengthM: 37.0,
+    estimatedAgeYears: 23,
+    totalMassKg: 5800,
+    resinType: 'Epoxy (Thermoset)',
+    materials: {
+      glassFibrePct: 58,
+      carbonFibrePct: 4,
+      resinMatrixPct: 25,
+      coreMaterialPct: 8,
+      metalsAndCoatingsPct: 5,
+    },
+    inspectionStatus: 'Further Inspection Required',
+    conditionClass: 'Poor (Delamination / Erosion)',
+    estimatedRecoverablePct: 49,
+    surfaceWearLevel: 8,
+    delaminationDetected: true,
+    carbonSparCapPresent: true,
+    lastAnalysedAt: '2026-11-27T09:05:00Z',
+    notes:
+      'Aged 23-year blade exhibiting severe leading-edge erosion, moisture ingress in core panels, and localized ultrasonic delamination flags. Requires secondary verification before pathway commitment.',
+    regions: {
+      root: {
+        title: 'Aged Root Collar & Bolt Ring',
+        spanRange: '0.0 m – 7.5 m (20% span)',
+        primaryMaterials: 'Thick GFRP root build-up, thermoset epoxy, corroded steel inserts',
+        structuralRole: 'Hub structural interface; shows cyclic fatigue history.',
+        conditionSummary: 'Micro-cracking observed around 3 bushing pockets; surface paint chalking.',
+        inspectionNote: 'Requires detailed NDT re-scan before considering any structural reuse.',
+        recoveryNote: 'Not cleared for structural reuse; route toward pre-sorting & size reduction.',
+        estimatedMassSharePct: 35,
+        damageRisk: 'Moderate',
+      },
+      middle: {
+        title: 'Delaminated Mid-Span Girder',
+        spanRange: '7.5 m – 26.0 m (50% span)',
+        primaryMaterials: 'GFRP shell, minor carbon stiffener strip, thermoset epoxy, damp balsa core',
+        structuralRole: 'Primary bending section showing fatigue wear.',
+        conditionSummary: 'Ultrasonic NDT flagged 2 localized delamination pockets along trailing web bondline.',
+        inspectionNote: 'IR thermography suggests moisture trapped inside balsa core zones (illustrative).',
+        recoveryNote: 'Moisture & delamination lower reuse viability; drying/pre-treatment needed prior to thermal or mechanical processing.',
+        estimatedMassSharePct: 47,
+        damageRisk: 'Elevated',
+      },
+      tip: {
+        title: 'Eroded Tip & Lightning Damage Zone',
+        spanRange: '26.0 m – 37.0 m (30% span)',
+        primaryMaterials: 'Exposed GFRP laminates, damaged gelcoat, copper lightning strap',
+        structuralRole: 'High-speed outer aerodynamic section.',
+        conditionSummary: 'Severe leading-edge laminate exposure and historical lightning repair patch.',
+        inspectionNote: 'High surface roughness and resin embrittlement.',
+        recoveryNote: 'Lowest material recovery quality; isolate damaged tip before processing cleaner sections.',
+        estimatedMassSharePct: 18,
+        damageRisk: 'Elevated',
+      },
+    },
+    inspection: {
+      surfaceConditionScore: 39,
+      structuralIntegrityScore: 44,
+      materialConfidencePct: 58,
+      inspectionCompletenessPct: 62,
+      damageIndicators: [
+        'Severe leading-edge erosion exposing underlying glass plies (illustrative)',
+        'Ultrasonic delamination pockets detected in mid-span shear web bondline',
+        'IR thermography indicates moisture ingress in balsa sandwich core',
+        'Historical field repair patch with unknown filler resin at tip',
+      ],
+      knownInfo: [
+        'Approximate dimensions (37.0 m) and retired age (23 years)',
+        'Visible delamination & leading-edge fibre exposure documented',
+      ],
+      estimatedInfo: [
+        'Total mass (~5,800 kg) estimated from turbine class prior to crane scale verification',
+        'Small carbon stiffener strip (~4%) inferred from legacy spec sheet',
+        'Recoverable fraction conservatively capped at 49% due to contamination & moisture',
+      ],
+      missingInfo: [
+        'Exact repair-patch resin & filler composition from historical maintenance',
+        'Internal moisture mass percentage across core panels',
+        'Core-sampling verification of epoxy crosslinking density',
+      ],
+    },
+    capabilities: {
+      mechanicalShredding: true,
+      thermalPyrolysis: true,
+      chemicalSolvolysis: false,
+      structuralRepurposing: false,
+    },
+  },
+];
+
+export const INITIAL_ACTIVITY_LOG: ActivityEvent[] = [
+  {
+    id: 'act-1',
+    timestamp: '2026-11-28T14:42:00Z',
+    bladeId: 'BLADE-002',
+    action: 'Recovery pathway evaluated',
+    detail: 'Chemical / Thermal routes scored highest due to cleavable epoxy & carbon spar cap (illustrative).',
+    type: 'analysis',
+  },
+  {
+    id: 'act-2',
+    timestamp: '2026-11-28T10:18:00Z',
+    bladeId: 'BLADE-001',
+    action: 'Blade profile analysed',
+    detail: 'Conventional GFRP profile scored Mechanical Recovery as preferred baseline route.',
+    type: 'analysis',
+  },
+  {
+    id: 'act-3',
+    timestamp: '2026-11-27T09:10:00Z',
+    bladeId: 'BLADE-003',
+    action: 'Flagged for further inspection',
+    detail: 'Low inspection completeness (62%) and delamination indicators restrict structural reuse.',
+    type: 'explorer',
+  },
+];
